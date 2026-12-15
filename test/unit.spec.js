@@ -1,63 +1,45 @@
 'use strict'
 
-/* Dev libs */
-const chai = require('chai')
-const expect = chai.expect
+const { describe, expect, test } = require('bun:test')
 
-/* source */
 const LicenseGen = require('../lib')
 
-var license
 const userInfo = {
   name: '3MLogics',
   country: 'Cameroon',
   town: 'Douala',
   zip: '8388',
-  address: 'Akwa',
-  // other infos
+  address: 'Akwa'
 }
 
-describe('createLicense', () =>
-{
-  console.time('createLicense')
-  it('return proper license', () =>
-  {
-    const userData = { 
-      info: userInfo, 
-      validity: "2028-01-01",
-      prodCode: 'LEN100120',
-      appVersion: '1.5',
-      osType: 'IOS8'
-    }
-    license = LicenseGen.createLicense(userData)
+const baseData = {
+  info: userInfo,
+  prodCode: 'LEN100120',
+  appVersion: '1.5',
+  osType: 'IOS8'
+}
 
-    expect(license).to.be.an('object')
-    expect(license).to.have.property('message', 'ok')
-    expect(license).to.have.property('errorCode', 0)
-    //expect(license).to.have.property('license').that.length(33)
-    console.log(license)
+describe('licence', () => {
+  test('createLicense puis validateLicense', () => {
+    const license = LicenseGen.createLicense({
+      ...baseData,
+      validity: '2028-01-01'
+    })
+
+    expect(typeof license).toBe('object')
+    expect(license).toMatchObject({ message: 'ok', errorCode: 0 })
+    expect(typeof license.license).toBe('string')
+    expect(license.license.length).toBeGreaterThan(0)
+
+    const validity = LicenseGen.validateLicense(baseData, license.license)
+
+    expect(typeof validity).toBe('object')
+    expect(validity).toMatchObject({ message: 'ok', errorCode: 0 })
   })
-  console.timeEnd('createLicense')
-})
 
-
-describe('validateLicense', () =>
-{
-  console.time('validateLicense')
-  it('validate license', () =>
-  {
-    const userData = { 
-      info: userInfo, 
-      prodCode: 'LEN100120',
-      appVersion: '1.5',
-      osType: 'IOS8'
-    }
-    const validity = LicenseGen.validateLicense(userData, license?.license)
-
-    expect(validity).to.be.an('object')
-    expect(validity).to.have.property('message', 'ok')
-    expect(validity).to.have.property('errorCode', 0)
-    //console.log(validity)
+  test('validateLicense lève une erreur sur une licence absente ou altérée', () => {
+    // Comportement actuel de la 0.2.x : erreur levée, pas d'objet de retour.
+    expect(() => LicenseGen.validateLicense(baseData, '')).toThrow()
+    expect(() => LicenseGen.validateLicense(baseData, 'not-a-license')).toThrow()
   })
-  console.timeEnd('validateLicense')
 })

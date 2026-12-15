@@ -5,37 +5,34 @@
   "author": "Roufaou Muller <rouftomb@gmail.com>, Aruna Lakmal <contact@webisto.tech> (https://www.webisto.tech)",
   "license": "MIT",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "lib",
+    "LICENSE",
+    "Readme.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "bun test",
+    "lint": "eslint lib test index.js test.js"
+  },
   "bugs": {
     "url": "https://github.com/rouftom/license-keygen-next/issues",
     "email": "rouftomb@gmail.com"
   },
-  "scripts": {
-    "test": "./node_modules/.bin/mocha",
-    "lint": "./node_modules/.bin/eslint lib test"
-  },
+  "repository": "github:rouftom/license-keygen-next",
   "keywords": [
     "node",
     "nodejs",
     "license",
     "licensing",
-    "license-generator",
-    "chai",
-    "mocha"
+    "license-generator"
   ],
   "dependencies": {
     "md5": "^2.2.1",
     "moment": "^2.29.4",
     "uid-safe": "^2.1.5"
-  },
-  "repository": "github:rouftom/license-keygen-next",
-  "devDependencies": {
-    "chai": "^4.2.0",
-    "eslint": "^6.8.0",
-    "eslint-config-es6": "^1.10.3",
-    "eslint-config-standard": "^14.1.0",
-    "eslint-plugin-import": "^2.20.1",
-    "eslint-plugin-standard": "^4.0.1",
-    "mocha": "^8.1.2",
-    "standard": "^14.3.1"
   }
 }
