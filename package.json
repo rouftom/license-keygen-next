@@ -1,6 +1,6 @@
 {
   "name": "license-keygen-next",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A fork of node license-key-gen library that generates and validates license",
   "author": "Roufaou Muller <rouftomb@gmail.com>, Aruna Lakmal <contact@webisto.tech> (https://www.webisto.tech)",
   "license": "MIT",

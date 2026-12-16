@@ -1,5 +1,11 @@
 # license-keygen-next
 
+## 0.3.1
+
+### Patch Changes
+
+- 66866a8: Retire la dépendance `uid-safe`, déclarée mais inutilisée.
+
 ## 0.3.0
 
 ### Minor Changes
