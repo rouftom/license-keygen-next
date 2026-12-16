@@ -1,6 +1,10 @@
-'use strict'
-//
-module.exports = {
+export interface OsDefinition {
+  os: string
+  version: string
+  type: string
+}
+
+const supported: Record<string, OsDefinition> = {
   WIN: { os: 'Windows', version: '1.0', type: 'desktop' },
   WIN7: { os: 'Windows 7', version: '7.0', type: 'desktop' },
   WIN8: { os: 'Windows 8', version: '8.0', type: 'desktop' },
@@ -36,3 +40,5 @@ module.exports = {
   ANDROID7: { os: 'Nougat', version: '7.0', type: 'mobile' },
   OTHER: { os: 'unknown mobile os', version: '1.0', type: 'unknown' }
 }
+
+export default supported

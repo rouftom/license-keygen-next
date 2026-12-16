@@ -1,8 +1,7 @@
-'use strict'
+import { describe, expect, test } from 'bun:test'
 
-const { describe, expect, test } = require('bun:test')
-
-const LicenseGen = require('../lib')
+import { createLicense, validateLicense } from '../index'
+import type { LicenseData } from '../types'
 
 const userInfo = {
   name: '3MLogics',
@@ -12,7 +11,7 @@ const userInfo = {
   address: 'Akwa'
 }
 
-const baseData = {
+const baseData: LicenseData = {
   info: userInfo,
   prodCode: 'LEN100120',
   appVersion: '1.5',
@@ -21,7 +20,7 @@ const baseData = {
 
 describe('licence', () => {
   test('createLicense puis validateLicense', () => {
-    const license = LicenseGen.createLicense({
+    const license = createLicense({
       ...baseData,
       validity: '2028-01-01'
     })
@@ -31,7 +30,7 @@ describe('licence', () => {
     expect(typeof license.license).toBe('string')
     expect(license.license.length).toBeGreaterThan(0)
 
-    const validity = LicenseGen.validateLicense(baseData, license.license)
+    const validity = validateLicense(baseData, license.license)
 
     expect(typeof validity).toBe('object')
     expect(validity).toMatchObject({ message: 'ok', errorCode: 0 })
@@ -39,7 +38,7 @@ describe('licence', () => {
 
   test('validateLicense lève une erreur sur une licence absente ou altérée', () => {
     // Comportement actuel de la 0.2.x : erreur levée, pas d'objet de retour.
-    expect(() => LicenseGen.validateLicense(baseData, '')).toThrow()
-    expect(() => LicenseGen.validateLicense(baseData, 'not-a-license')).toThrow()
+    expect(() => validateLicense(baseData, '')).toThrow()
+    expect(() => validateLicense(baseData, 'not-a-license')).toThrow()
   })
 })

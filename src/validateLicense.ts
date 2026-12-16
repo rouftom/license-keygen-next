@@ -1,14 +1,20 @@
-'use strict'
+import License from './License'
+import errors from './errors'
+import type { LicenseData, ValidatedLicense } from './types'
 
-const License = require('./License')
-const errors = require('./errors')
+function removeByIndex(str: string, index: number) {
+  return str.slice(0, index) + str.slice(index + 1)
+}
 
 /**
- * @param {object} licenseData User data
- * @param {string} serial serial to validate
- * @returns {{errorCode: number, message: string}|object} validated object
+ * @param licenseData User data
+ * @param serial serial to validate
+ * @returns validated object
  */
-module.exports = (licenseData, serial) => {
+export default function validateLicense(
+  licenseData: LicenseData | undefined,
+  serial: string
+): ValidatedLicense {
   /* error if missing user info */
   if (!licenseData) throw errors('WINFO_MISSING')
 
@@ -19,18 +25,14 @@ module.exports = (licenseData, serial) => {
   // Validity date of the license
   let validity = ''
   // Splitted license parts
-  let serialTab = serial.split('-')
+  const serialTab = serial.split('-')
 
-  let extractedSerial = Array.from(serialTab)
-  extractedSerial.splice(2, 1)
-  extractedSerial = extractedSerial.join('-')
+  const extractedParts = Array.from(serialTab)
+  extractedParts.splice(2, 1)
+  const extractedSerial = extractedParts.join('-')
 
   if (serialTab.length !== 5) {
     throw errors('INVALID_LICENSE_LENGTH')
-  }
-
-  function removeByIndex(str,index) {
-    return str.slice(0, index) + str.slice(index+1)
   }
 
   validity += serialTab[0].charAt(4)
@@ -55,18 +57,19 @@ module.exports = (licenseData, serial) => {
   serialTab[2] = removeByIndex(serialTab[3], 0)
   validity += serialTab[4].charAt(5)
   serialTab[4] = removeByIndex(serialTab[4], 4)
-  
+
   const license = new License({ ...licenseData, validity })
 
-  let calculedLicense = license.serial.split('-')
-  calculedLicense.splice(2, 1)
-  calculedLicense = calculedLicense.join('-')
+  const calculatedParts = (license.serial as string).split('-')
+  calculatedParts.splice(2, 1)
+  const calculedLicense = calculatedParts.join('-')
 
   if (calculedLicense === extractedSerial) {
-    let errros = errors()
-
-    return { ...errros, validity, ...license }
+    const errros = errors()
+    const result = { ...errros, validity } as ValidatedLicense
+    Object.assign(result, license)
+    return result
   }
-  
+
   throw errors('NOT_VALID')
 }
