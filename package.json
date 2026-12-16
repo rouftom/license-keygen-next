@@ -1,41 +1,57 @@
 {
   "name": "license-keygen-next",
-  "version": "0.2.2",
+  "version": "0.3.1",
   "description": "A fork of node license-key-gen library that generates and validates license",
   "author": "Roufaou Muller <rouftomb@gmail.com>, Aruna Lakmal <contact@webisto.tech> (https://www.webisto.tech)",
   "license": "MIT",
-  "main": "index.js",
+  "main": "./dist/index.cjs",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-clean",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "bun test"
+  },
   "bugs": {
     "url": "https://github.com/rouftom/license-keygen-next/issues",
     "email": "rouftomb@gmail.com"
   },
-  "scripts": {
-    "test": "./node_modules/.bin/mocha",
-    "lint": "./node_modules/.bin/eslint lib test"
-  },
+  "repository": "github:rouftom/license-keygen-next",
   "keywords": [
     "node",
     "nodejs",
     "license",
     "licensing",
-    "license-generator",
-    "chai",
-    "mocha"
+    "license-generator"
   ],
   "dependencies": {
     "md5": "^2.2.1",
-    "moment": "^2.29.4",
-    "uid-safe": "^2.1.5"
+    "moment": "^2.29.4"
   },
-  "repository": "github:rouftom/license-keygen-next",
-  "devDependencies": {
-    "chai": "^4.2.0",
-    "eslint": "^6.8.0",
-    "eslint-config-es6": "^1.10.3",
-    "eslint-config-standard": "^14.1.0",
-    "eslint-plugin-import": "^2.20.1",
-    "eslint-plugin-standard": "^4.0.1",
-    "mocha": "^8.1.2",
-    "standard": "^14.3.1"
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

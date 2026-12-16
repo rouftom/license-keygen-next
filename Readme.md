@@ -9,15 +9,11 @@
 
 ---
 
-# This project is a fork of [license-key-gen](https://www.webisto.tech)
+Generate and validate license keys for given company details. Each key can carry
+an expiration date that is verified locally, without a remote check.
 
-## The particularity of this library compared to license-key-gen is that the latter incorporates the concept of validity which allows the license to have an expiration date without being checked by a remote server.
-
-# license-keygen-next
-- Generate license keys for given company details
-
-## Source
-This project has been imported from [license-keygen-next](https://www.npmjs.com/package/license-keygen-next) in npm.org.
+This package is a fork of [license-key-gen](https://www.webisto.tech), released
+under the MIT license.
 
 ## Docs
 
