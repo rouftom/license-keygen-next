@@ -9,6 +9,6 @@ export default defineConfig({
   sourcemap: true,
   treeshake: true,
   deps: {
-    neverBundle: ['md5', 'moment', 'uid-safe']
+    neverBundle: ['md5', 'moment']
   }
 })
