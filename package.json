@@ -23,7 +23,11 @@
     "url": "https://github.com/rouftom/license-keygen-next/issues",
     "email": "rouftomb@gmail.com"
   },
-  "repository": "github:rouftom/license-keygen-next",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rouftom/djotta-libs-oss.git",
+    "directory": "packages/node/license-keygen-next"
+  },
   "keywords": [
     "node",
     "nodejs",
