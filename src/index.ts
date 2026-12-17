@@ -1,12 +1,14 @@
-import createLicense from './createLicense'
-import validateLicense from './validateLicense'
-
-export { createLicense, validateLicense }
-export type { ErrorName, LicenseError } from './errors'
-export type { OsDefinition } from './supported'
+export { LicenseError } from './errors'
+export type { LicenseErrorCode } from './errors'
+export { isSupportedOsType, SUPPORTED_OS } from './supported'
+export type { OsDefinition, OsType } from './supported'
+export { validateLicense } from './validateLicense'
 export type {
-  CreatedLicense,
-  LicenseData,
+  DateInput,
   LicenseInfo,
-  ValidatedLicense
+  LicenseInfoValue,
+  LicenseKeyInput,
+  LicensePayload,
+  ValidatedLicense,
+  ValidateLicenseOptions
 } from './types'

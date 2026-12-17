@@ -1,75 +1,58 @@
-import License from './License'
-import errors from './errors'
-import type { LicenseData, ValidatedLicense } from './types'
-
-function removeByIndex(str: string, index: number) {
-  return str.slice(0, index) + str.slice(index + 1)
-}
+import { parseDateInput, parseNow } from './dates'
+import { LicenseError } from './errors'
+import { hashLicenseInfo } from './info'
+import { loadPublicKey } from './keys'
+import { isSupportedOsType } from './supported'
+import { decodeSignedToken } from './token'
+import type { ValidateLicenseOptions, ValidatedLicense } from './types'
 
 /**
- * @param licenseData User data
- * @param serial serial to validate
- * @returns validated object
+ * Vérifie une licence signée avec la clé publique Ed25519, contrôle son
+ * expiration puis les données attendues (informations, produit, version, OS).
  */
-export default function validateLicense(
-  licenseData: LicenseData | undefined,
-  serial: string
+export function validateLicense(
+  token: string,
+  options: ValidateLicenseOptions
 ): ValidatedLicense {
-  /* error if missing user info */
-  if (!licenseData) throw errors('WINFO_MISSING')
+  const opts = (options ?? {}) as Partial<ValidateLicenseOptions>
+  const publicKey = loadPublicKey(opts.publicKey)
+  const payload = decodeSignedToken(token, publicKey)
 
-  if (!serial || typeof serial !== 'string') {
-    throw errors('WNOT_STRING')
+  const now = parseNow(opts.now)
+  const expiresAt = parseDateInput(payload.expiresAt, 'end')
+  if (now.getTime() > expiresAt.getTime()) {
+    throw new LicenseError('LICENSE_EXPIRED')
   }
 
-  // Validity date of the license
-  let validity = ''
-  // Splitted license parts
-  const serialTab = serial.split('-')
-
-  const extractedParts = Array.from(serialTab)
-  extractedParts.splice(2, 1)
-  const extractedSerial = extractedParts.join('-')
-
-  if (serialTab.length !== 5) {
-    throw errors('INVALID_LICENSE_LENGTH')
+  const subject = hashLicenseInfo(opts.info as ValidateLicenseOptions['info'])
+  if (subject !== payload.subject) {
+    throw new LicenseError('SUBJECT_MISMATCH')
   }
 
-  validity += serialTab[0].charAt(4)
-  serialTab[0] = removeByIndex(serialTab[0], 4)
-  validity += serialTab[1].charAt(0)
-  serialTab[1] = removeByIndex(serialTab[1], 0)
-  validity += serialTab[3].charAt(0)
-  serialTab[2] = removeByIndex(serialTab[3], 0)
-  validity += serialTab[4].charAt(4)
-  serialTab[3] = removeByIndex(serialTab[4], 4)
-
-  validity += '-'
-
-  validity += serialTab[0].charAt(4)
-  serialTab[0] = removeByIndex(serialTab[0], 4)
-  validity += serialTab[1].charAt(4)
-  serialTab[1] = removeByIndex(serialTab[1], 4)
-
-  validity += '-'
-
-  validity += serialTab[2].charAt(0)
-  serialTab[2] = removeByIndex(serialTab[3], 0)
-  validity += serialTab[4].charAt(5)
-  serialTab[4] = removeByIndex(serialTab[4], 4)
-
-  const license = new License({ ...licenseData, validity })
-
-  const calculatedParts = (license.serial as string).split('-')
-  calculatedParts.splice(2, 1)
-  const calculedLicense = calculatedParts.join('-')
-
-  if (calculedLicense === extractedSerial) {
-    const errros = errors()
-    const result = { ...errros, validity } as ValidatedLicense
-    Object.assign(result, license)
-    return result
+  if (typeof opts.productCode !== 'string' || opts.productCode.trim() === '') {
+    throw new LicenseError('INVALID_PRODUCT_CODE')
+  }
+  if (payload.productCode !== opts.productCode) {
+    throw new LicenseError('PRODUCT_MISMATCH')
   }
 
-  throw errors('NOT_VALID')
+  if (opts.appVersion !== undefined) {
+    if (typeof opts.appVersion !== 'string' || opts.appVersion.trim() === '') {
+      throw new LicenseError('INVALID_APP_VERSION')
+    }
+    if (payload.appVersion !== opts.appVersion) {
+      throw new LicenseError('APP_VERSION_MISMATCH')
+    }
+  }
+
+  if (opts.osType !== undefined) {
+    if (!isSupportedOsType(opts.osType)) {
+      throw new LicenseError('INVALID_OS_TYPE')
+    }
+    if (payload.osType !== opts.osType) {
+      throw new LicenseError('OS_MISMATCH')
+    }
+  }
+
+  return { ...payload }
 }

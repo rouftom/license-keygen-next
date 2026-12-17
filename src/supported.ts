@@ -1,10 +1,11 @@
 export interface OsDefinition {
-  os: string
-  version: string
-  type: string
+  readonly os: string
+  readonly version: string
+  readonly type: string
 }
 
-const supported: Record<string, OsDefinition> = {
+/** Définitions des systèmes d'exploitation acceptés dans une licence. */
+export const SUPPORTED_OS = {
   WIN: { os: 'Windows', version: '1.0', type: 'desktop' },
   WIN7: { os: 'Windows 7', version: '7.0', type: 'desktop' },
   WIN8: { os: 'Windows 8', version: '8.0', type: 'desktop' },
@@ -39,6 +40,12 @@ const supported: Record<string, OsDefinition> = {
   ANDROID6: { os: 'Marshmallow', version: '6.0', type: 'mobile' },
   ANDROID7: { os: 'Nougat', version: '7.0', type: 'mobile' },
   OTHER: { os: 'unknown mobile os', version: '1.0', type: 'unknown' }
-}
+} as const satisfies Record<string, OsDefinition>
 
-export default supported
+export type OsType = keyof typeof SUPPORTED_OS
+
+const osTypes = new Set<string>(Object.keys(SUPPORTED_OS))
+
+export function isSupportedOsType(value: unknown): value is OsType {
+  return typeof value === 'string' && osTypes.has(value)
+}

@@ -1,12 +1,13 @@
 {
   "name": "license-keygen-next",
-  "version": "0.3.1",
-  "description": "A fork of node license-key-gen library that generates and validates license",
+  "version": "1.0.0",
+  "description": "Generate and verify offline license keys signed with Ed25519",
   "author": "Roufaou Muller <rouftomb@gmail.com>, Aruna Lakmal <contact@webisto.tech> (https://www.webisto.tech)",
   "license": "MIT",
   "main": "./dist/index.cjs",
   "files": [
-    "dist"
+    "dist",
+    "MIGRATION.md"
   ],
   "engines": {
     "node": ">=20"
@@ -28,12 +29,11 @@
     "nodejs",
     "license",
     "licensing",
-    "license-generator"
+    "license-generator",
+    "license-key",
+    "ed25519",
+    "offline-license"
   ],
-  "dependencies": {
-    "md5": "^2.2.1",
-    "moment": "^2.29.4"
-  },
   "type": "module",
   "sideEffects": false,
   "module": "./dist/index.js",
@@ -47,6 +47,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./issuer": {
+      "import": {
+        "types": "./dist/issuer.d.ts",
+        "default": "./dist/issuer.js"
+      },
+      "require": {
+        "types": "./dist/issuer.d.cts",
+        "default": "./dist/issuer.cjs"
       }
     },
     "./package.json": "./package.json"
