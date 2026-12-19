@@ -1,5 +1,19 @@
 # license-keygen-next
 
+## 1.0.0
+
+### Major Changes
+
+- Remplacement complet du format de licence 0.3.x par des jetons
+  `LK1.<payload>.<signature>` signés avec Ed25519 via `node:crypto`. Les anciens
+  serials ne sont plus acceptés et doivent être réémis ; voir `MIGRATION.md`.
+- Nouvelle API : `createLicense` est exporté par `license-keygen-next/issuer` et
+  reçoit `{ privateKey }` ; `validateLicense` reçoit le jeton et
+  `{ publicKey, info, productCode, ... }`. Suppression de `md5`, `moment`, du
+  chiffrement maison et des dépendances runtime.
+- Les erreurs deviennent des `LicenseError` typées avec un code string ; le
+  payload validé est propre et horodaté en UTC.
+
 ## 0.3.1
 
 ### Patch Changes

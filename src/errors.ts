@@ -1,80 +1,49 @@
-export interface LicenseError {
-  errorCode: number
-  message: string
+export type LicenseErrorCode =
+  | 'INVALID_INFO'
+  | 'INVALID_PRODUCT_CODE'
+  | 'INVALID_APP_VERSION'
+  | 'INVALID_OS_TYPE'
+  | 'INVALID_DATE'
+  | 'INVALID_DATE_RANGE'
+  | 'LICENSE_EXPIRED'
+  | 'INVALID_PRIVATE_KEY'
+  | 'INVALID_PUBLIC_KEY'
+  | 'INVALID_LICENSE_FORMAT'
+  | 'UNSUPPORTED_LICENSE_VERSION'
+  | 'INVALID_LICENSE_PAYLOAD'
+  | 'INVALID_SIGNATURE'
+  | 'SUBJECT_MISMATCH'
+  | 'PRODUCT_MISMATCH'
+  | 'APP_VERSION_MISMATCH'
+  | 'OS_MISMATCH'
+
+const errorMessages: Record<LicenseErrorCode, string> = {
+  INVALID_INFO: 'license info must be a non-empty object of primitive values',
+  INVALID_PRODUCT_CODE: 'product code must be a non-empty string',
+  INVALID_APP_VERSION: 'application version must be a non-empty string',
+  INVALID_OS_TYPE: 'unsupported operating system type',
+  INVALID_DATE: 'date must be a valid Date or ISO 8601 date string',
+  INVALID_DATE_RANGE: 'expiration date must be after the issue date',
+  LICENSE_EXPIRED: 'license has expired',
+  INVALID_PRIVATE_KEY: 'private key must be an Ed25519 private key',
+  INVALID_PUBLIC_KEY: 'public key must be an Ed25519 public key',
+  INVALID_LICENSE_FORMAT: 'license token format is invalid',
+  UNSUPPORTED_LICENSE_VERSION: 'license token version is not supported',
+  INVALID_LICENSE_PAYLOAD: 'license payload is invalid',
+  INVALID_SIGNATURE: 'license signature is invalid',
+  SUBJECT_MISMATCH: 'license information does not match the token subject',
+  PRODUCT_MISMATCH: 'license was issued for another product code',
+  APP_VERSION_MISMATCH: 'license was issued for another application version',
+  OS_MISMATCH: 'license was issued for another operating system'
 }
 
-const errorTypes = {
-  OK: 0,
-  WINFO_MISSING: 1000,
-  WPRODCODE_MISSING: 1002,
-  WNOT_STRING: 1004,
-  NOT_VALID: 1006,
-  WLICENSE_FAILED: 1008,
-  WUNKNOWN: 1010,
-  ENCRYPT_ERROR: 1012,
-  DECRYPT_ERROR: 1014,
-  EXPIRED_LICENSE: 1016,
-  VALIDITY_MISSING: 1018,
-  INVALID_LICENSE_LENGTH: 1020
-} as const
+/** Erreur métier levée par la génération et la validation de licences. */
+export class LicenseError extends Error {
+  readonly code: LicenseErrorCode
 
-export type ErrorName = keyof typeof errorTypes
-
-/**
- * @param err error description
- * @returns {{errorCode: number, message: string}} returns error object
- */
-export default function errors(err: ErrorName | 0 = 0): LicenseError {
-  let message: string
-  let errNum = 0
-
-  if (err) {
-    // find err
-    errNum = errorTypes[err]
+  constructor(code: LicenseErrorCode, options?: ErrorOptions) {
+    super(errorMessages[code], options)
+    this.name = 'LicenseError'
+    this.code = code
   }
-
-  const errorObject: LicenseError = { errorCode: errNum, message: '' }
-
-  switch (errNum) {
-    case 0:
-      message = 'ok'
-      break
-    case 1000:
-      message = 'user info missing'
-      break
-    case 1002:
-      message = 'product code missing'
-      break
-    case 1004:
-      message = 'license must be a string'
-      break
-    case 1006:
-      message = 'license not valid'
-      break
-    case 1008:
-      message = 'no encryption key provided'
-      break
-    case 1010:
-      message = 'license generation failed'
-      break
-    case 1012:
-      message = 'encryption error'
-      break
-    case 1014:
-      message = 'decryption error'
-      break
-    case 1016:
-      message = 'license has expired'
-      break
-    case 1018:
-      message = 'no validity detected'
-      break
-    case 1020:
-      message = 'license length is invalid'
-      break
-    default:
-      message = 'no idea'
-  }
-  errorObject.message = message
-  return errorObject
 }

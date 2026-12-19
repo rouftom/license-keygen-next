@@ -1,14 +1,12 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: ['src/index.ts', 'src/issuer.ts'],
   format: ['esm', 'cjs'],
-  platform: 'neutral',
+  platform: 'node',
+  fixedExtension: false,
   dts: true,
   clean: true,
   sourcemap: true,
-  treeshake: true,
-  deps: {
-    neverBundle: ['md5', 'moment']
-  }
+  treeshake: true
 })
